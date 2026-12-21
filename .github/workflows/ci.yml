@@ -21,6 +21,9 @@ jobs:
       - name: Run GlideCore tests
         run: swift test --enable-code-coverage
 
+      - name: Run engine benchmarks
+        run: swift run -c release GlideBench
+
       - name: Build universal app bundle
         run: bash Scripts/build-app.sh
 
