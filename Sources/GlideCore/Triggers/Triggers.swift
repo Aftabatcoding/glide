@@ -26,6 +26,50 @@ public enum MouseButton: Int, Codable, Sendable, CaseIterable {
     case middle = 2
     case back = 3
     case forward = 4
+
+    /// Human-readable name used in config files so people can hand-edit JSON.
+    public var name: String {
+        switch self {
+        case .left: return "left"
+        case .right: return "right"
+        case .middle: return "middle"
+        case .back: return "back"
+        case .forward: return "forward"
+        }
+    }
+
+    public init?(name: String) {
+        switch name.lowercased() {
+        case "left": self = .left
+        case "right": self = .right
+        case "middle": self = .middle
+        case "back": self = .back
+        case "forward": self = .forward
+        default: return nil
+        }
+    }
+
+    /// Decodes either the string name ("middle") or the raw CG button number (2).
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let name = try? container.decode(String.self), let button = MouseButton(name: name) {
+            self = button
+            return
+        }
+        let raw = try container.decode(Int.self)
+        guard let button = MouseButton(rawValue: raw) else {
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "Unknown mouse button: \(raw)"
+            )
+        }
+        self = button
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(name)
+    }
 }
 
 public struct ModifierFlags: OptionSet, Codable, Sendable, Hashable {

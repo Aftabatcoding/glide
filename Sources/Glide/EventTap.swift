@@ -1,26 +1,43 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import GlideCore
 
-/// Owns the CGEvent tap and the display-frame clock that drives the scroll engine.
+/// Owns the CGEvent tap, the display-link frame clock, the trigger machine and
+/// the action executor.
 ///
-/// Threading: both the tap run-loop source and the frame timer run on the main
-/// run loop, so `ScrollEngine` is touched from exactly one thread.
+/// Threading: the tap run-loop source, the frame tick and every mutation of
+/// `ScrollEngine` / `TriggerFSM` happen on the main thread. The display link only
+/// signals the main queue.
 final class EventTap {
 
-    /// Marker written into synthetic events so the tap ignores its own output.
-    /// Without this, emitted scroll events would re-enter the tap and loop forever.
+    /// Marker written into every synthetic event so the tap ignores its own output.
+    /// Without this, emitted scroll/mouse/key events would re-enter the tap and loop.
     static let syntheticMarker: Int64 = 0x474C4944_4500 // "GLIDE\0"
 
     private let engine: ScrollEngine
+    private let fsm: TriggerFSM
+    private let executor: ActionExecutor
+    private let resolver: ProfileResolver
+    private let clock: Clock
+
     private var port: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var frameClock: FrameClock?
 
+    private var lastBundleID = ""
+    private var profileCheckCountdown = 0
+
     private(set) var lastError: String?
 
-    init(engine: ScrollEngine) {
+    init(engine: ScrollEngine, config: Config, clock: Clock = SystemClock()) {
+        let executor = ActionExecutor()
         self.engine = engine
+        self.clock = clock
+        self.executor = executor
+        self.resolver = ProfileResolver(config: config)
+        self.fsm = TriggerFSM(bindings: config.global.bindings, sink: executor, clock: clock)
+        self.engine.feel = config.global.feel ?? .default
     }
 
     deinit {
@@ -39,9 +56,12 @@ final class EventTap {
 
         let mask: CGEventMask =
             (1 << CGEventType.scrollWheel.rawValue) |
+            (1 << CGEventType.leftMouseDown.rawValue) |
+            (1 << CGEventType.leftMouseUp.rawValue) |
+            (1 << CGEventType.rightMouseDown.rawValue) |
+            (1 << CGEventType.rightMouseUp.rawValue) |
             (1 << CGEventType.otherMouseDown.rawValue) |
-            (1 << CGEventType.otherMouseUp.rawValue) |
-            (1 << CGEventType.otherMouseDragged.rawValue)
+            (1 << CGEventType.otherMouseUp.rawValue)
 
         let userInfo = Unmanaged.passUnretained(self).toOpaque()
 
@@ -64,10 +84,9 @@ final class EventTap {
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: port, enable: true)
 
-        // The frame clock runs on the main queue so it shares one thread with the tap.
-        let clock = FrameClock { [weak self] in self?.emitFrame() }
-        clock.start()
-        self.frameClock = clock
+        let frameClock = FrameClock { [weak self] in self?.frameTick() }
+        frameClock.start()
+        self.frameClock = frameClock
 
         lastError = nil
         return true
@@ -90,6 +109,11 @@ final class EventTap {
     // MARK: Tap callback
 
     fileprivate func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
+        // Never process our own synthetic output.
+        if event.getIntegerValueField(.eventSourceUserData) == Self.syntheticMarker {
+            return Unmanaged.passUnretained(event)
+        }
+
         switch type {
 
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
@@ -101,20 +125,120 @@ final class EventTap {
             return Unmanaged.passUnretained(event)
 
         case .scrollWheel:
-            // Ignore events we synthesised ourselves.
-            if event.getIntegerValueField(.eventSourceUserData) == Self.syntheticMarker {
-                return Unmanaged.passUnretained(event)
-            }
-
             let sample = makeSample(from: event)
-            return engine.ingest(sample) ? nil : Unmanaged.passUnretained(event)
+            let swallowed = engine.ingest(sample)
+            if swallowed {
+                frameClock?.setActive(true)
+            }
+            return swallowed ? nil : Unmanaged.passUnretained(event)
+
+        case .leftMouseDown, .leftMouseUp,
+             .rightMouseDown, .rightMouseUp,
+             .otherMouseDown, .otherMouseUp:
+            return handleButton(type: type, event: event)
 
         default:
             return Unmanaged.passUnretained(event)
         }
     }
 
-    // MARK: Input normalisation
+    // MARK: Button handling
+
+    private func handleButton(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
+        refreshProfileIfNeeded()
+
+        let rawButton = Int(event.getIntegerValueField(.mouseEventButtonNumber))
+        let button = MouseButton(rawValue: rawButton) ?? .middle
+
+        let isDown: Bool
+        switch type {
+        case .leftMouseDown, .rightMouseDown, .otherMouseDown:
+            isDown = true
+        default:
+            isDown = false
+        }
+
+        let location = event.location
+        let buttonEvent = ButtonEvent(
+            button: button,
+            isDown: isDown,
+            location: Point(x: Double(location.x), y: Double(location.y)),
+            modifiers: modifiers(from: event.flags),
+            timestamp: ProcessInfo.processInfo.systemUptime
+        )
+
+        let swallowed = fsm.handle(buttonEvent, context: makeContext())
+
+        // Keep the frame clock alive while a button is held so hold-and-move
+        // gestures and drag synthesis are detected by pointer polling.
+        if swallowed || isDown {
+            frameClock?.setActive(true)
+        }
+
+        return swallowed ? nil : Unmanaged.passUnretained(event)
+    }
+
+    private func modifiers(from flags: CGEventFlags) -> ModifierFlags {
+        var result: ModifierFlags = []
+        if flags.contains(.maskShift) { result.insert(.shift) }
+        if flags.contains(.maskControl) { result.insert(.control) }
+        if flags.contains(.maskAlternate) { result.insert(.option) }
+        if flags.contains(.maskCommand) { result.insert(.command) }
+        return result
+    }
+
+    // MARK: Profile refresh
+
+    private func refreshProfileIfNeeded() {
+        let bundleID = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? ""
+        guard bundleID != lastBundleID else { return }
+        lastBundleID = bundleID
+
+        let profile = resolver.resolve(bundleID: bundleID, device: nil)
+        fsm.bindings = profile.bindings
+        if let feel = profile.feel {
+            engine.feel = feel
+        }
+    }
+
+    private func makeContext() -> TriggerContext {
+        TriggerContext(
+            bundleID: lastBundleID,
+            deviceID: nil,
+            heldButtons: fsm.heldButtons
+        )
+    }
+
+    // MARK: Frame tick
+
+    private func frameTick() {
+        if let frame = engine.tick() {
+            emitScroll(frame)
+        }
+
+        // Re-resolve the frontmost app about twice a second instead of every frame.
+        profileCheckCountdown -= 1
+        if profileCheckCountdown <= 0 {
+            profileCheckCountdown = 30
+            refreshProfileIfNeeded()
+        }
+
+        // Pointer polling drives hold-and-move gestures and drag detection.
+        if !fsm.heldButtons.isEmpty {
+            let location = CGEvent(source: nil)?.location ?? .zero
+            fsm.handleMove(
+                to: Point(x: Double(location.x), y: Double(location.y)),
+                context: makeContext()
+            )
+        }
+
+        executor.updateDrag()
+
+        let active = !engine.isIdle || !fsm.heldButtons.isEmpty || executor.isDragging
+        frameClock?.setActive(active)
+    }
+
+    // MARK: Scroll input
 
     private func makeSample(from event: CGEvent) -> ScrollSample {
         let isContinuous = event.getIntegerValueField(.scrollWheelEventIsContinuous) != 0
@@ -144,11 +268,7 @@ final class EventTap {
         )
     }
 
-    // MARK: Output
-
-    private func emitFrame() {
-        guard let frame = engine.tick() else { return }
-
+    private func emitScroll(_ frame: ScrollFrame) {
         guard let event = CGEvent(
             scrollWheelEvent2Source: nil,
             units: .pixel,
@@ -160,7 +280,6 @@ final class EventTap {
             return
         }
 
-        // Mark as synthetic before posting so our own tap can skip it.
         event.setIntegerValueField(.eventSourceUserData, value: Self.syntheticMarker)
         event.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
         event.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(frame.phase.rawValue))

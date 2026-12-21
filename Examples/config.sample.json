@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "global": {
+    "id": "8C1A5F6B-2E4D-4A8B-9F31-6B2C7D9E0A11",
+    "name": "Default",
+    "app": { "bundleIDs": [] },
+    "device": { "devices": [] },
+    "feel": {
+      "speed": 1.0,
+      "acceleration": 0.5,
+      "inertia": 0.55,
+      "response": 0.6,
+      "direction": "traditional",
+      "pixelsPerLine": 40,
+      "stopOnReverse": true,
+      "emitMomentumPhase": false
+    },
+    "bindings": [
+      {
+        "id": "A1000000-0000-4000-8000-000000000001",
+        "button": "middle",
+        "trigger": "click",
+        "action": { "kind": "systemAction", "payload": "missionControl" }
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000002",
+        "button": "middle",
+        "trigger": "clickDrag",
+        "action": { "kind": "none", "payload": "" }
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000003",
+        "button": "back",
+        "trigger": "click",
+        "action": { "kind": "keystroke", "payload": "cmd+[" }
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000004",
+        "button": "forward",
+        "trigger": "click",
+        "action": { "kind": "keystroke", "payload": "cmd+]" }
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000005",
+        "button": "back",
+        "trigger": "holdMoveRight",
+        "action": { "kind": "keystroke", "payload": "ctrl+right" }
+      },
+      {
+        "id": "A1000000-0000-4000-8000-000000000006",
+        "button": "back",
+        "trigger": "holdMoveLeft",
+        "action": { "kind": "keystroke", "payload": "ctrl+left" }
+      }
+    ],
+    "passThrough": []
+  },
+  "profiles": [
+    {
+      "id": "B2000000-0000-4000-8000-000000000001",
+      "name": "Figma — finer scroll",
+      "app": { "bundleIDs": ["com.figma.Desktop"] },
+      "device": { "devices": [] },
+      "feel": {
+        "speed": 0.8,
+        "acceleration": 0.3,
+        "inertia": 0.5,
+        "response": 0.7,
+        "direction": "traditional",
+        "pixelsPerLine": 40,
+        "stopOnReverse": true,
+        "emitMomentumPhase": false
+      },
+      "bindings": [],
+      "passThrough": []
+    }
+  ]
+}

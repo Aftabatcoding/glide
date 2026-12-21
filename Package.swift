@@ -9,6 +9,7 @@ let package = Package(
     products: [
         .library(name: "GlideCore", targets: ["GlideCore"]),
         .executable(name: "Glide", targets: ["Glide"]),
+        .executable(name: "GlideBench", targets: ["GlideBench"]),
     ],
     targets: [
         .target(
@@ -19,6 +20,11 @@ let package = Package(
             name: "Glide",
             dependencies: ["GlideCore"],
             path: "Sources/Glide"
+        ),
+        .executableTarget(
+            name: "GlideBench",
+            dependencies: ["GlideCore"],
+            path: "Sources/GlideBench"
         ),
         .testTarget(
             name: "GlideCoreTests",

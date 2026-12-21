@@ -9,7 +9,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var permissionTimer: Timer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let tap = EventTap(engine: engine)
+        ConfigLoader.writeSampleIfMissing()
+        let config = ConfigLoader.load()
+
+        let tap = EventTap(engine: engine, config: config)
         self.tap = tap
 
         menu = StatusMenuController(
