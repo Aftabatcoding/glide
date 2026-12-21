@@ -7,10 +7,6 @@ on:
   pull_request:
   workflow_dispatch:
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   # Runs on every push and PR. No secrets needed: proves the package compiles,
   # the tests pass, and the app assembles into a bundle.
