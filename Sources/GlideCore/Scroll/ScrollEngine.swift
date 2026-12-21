@@ -40,11 +40,10 @@ public final class ScrollEngine {
     private let clock: Clock
     private let frameInterval: TimeInterval
 
-    /// Sum of every point handed to the emitter so far. The emitted integer deltas
-    /// plus `remainder` always reconstruct the spring position exactly, so no
-    /// sub-pixel drift accumulates over a long gesture.
+    /// Integer points handed to the emitter so far. `spring.position - emittedPosition`
+    /// is the un-emitted remainder; because `emittedPosition` is integer-exact, that
+    /// difference already carries the fractional part, so no separate accumulator is kept.
     private var emittedPosition: Double = 0
-    private var remainder: Double = 0
 
     private var lastTickAt: TimeInterval
     private var lastInputAt: TimeInterval
@@ -98,7 +97,6 @@ public final class ScrollEngine {
             // Hard stop at the current position, then start moving the other way.
             spring.halt(at: spring.position)
             emittedPosition = spring.position
-            remainder = 0
         }
 
         spring.target += delta
@@ -136,9 +134,9 @@ public final class ScrollEngine {
             // Emit the closing frame of the gesture.
             hasEmittedInGesture = false
             gestureDidStart = false
+            // Snap the spring to its target, but keep `emittedPosition` integer so the
+            // sub-pixel remainder carries into the next gesture instead of being lost.
             spring.halt(at: spring.target)
-            emittedPosition = spring.position
-            remainder = 0
             return ScrollFrame(axis1: 0, axis2: 0, phase: .ended)
         }
 
@@ -149,14 +147,13 @@ public final class ScrollEngine {
             spring.step(dt: h)
         }
 
-        let total = (spring.position - emittedPosition) + remainder
-        let intDelta = total.rounded(.towardZero)
-        remainder = total - intDelta
-        emittedPosition += intDelta
+        let raw = spring.position - emittedPosition
+        let intDelta = raw.rounded(.towardZero)
 
         guard intDelta != 0 else {
             return nil
         }
+        emittedPosition += intDelta
 
         let phase: ScrollPhase = hasEmittedInGesture ? .changed : .began
         hasEmittedInGesture = true
@@ -182,7 +179,6 @@ public final class ScrollEngine {
     public func reset() {
         spring.reset()
         emittedPosition = 0
-        remainder = 0
         lastTickAt = clock.now
         lastInputAt = clock.now
         resetGestureState()
