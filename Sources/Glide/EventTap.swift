@@ -77,10 +77,10 @@ final class EventTap {
         frameClock?.stop()
         frameClock = nil
 
-        if let port {
+        if let port = port {
             CGEvent.tapEnable(tap: port, enable: false)
         }
-        if let source {
+        if let source = runLoopSource {
             CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
         }
         port = nil
@@ -95,7 +95,7 @@ final class EventTap {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             // The system disabled us (callback too slow, or user input while a
             // modal was up). Re-enable immediately and never swallow this event.
-            if let port {
+            if let port = port {
                 CGEvent.tapEnable(tap: port, enable: true)
             }
             return Unmanaged.passUnretained(event)
