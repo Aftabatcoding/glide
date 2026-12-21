@@ -1,7 +1,7 @@
 import Foundation
 import GlideCore
 
-// GlideBench — deterministic benchmark harness for GlideCore.
+// GlideBench â€” deterministic benchmark harness for GlideCore.
 // Run with: swift run -c release GlideBench
 
 let frameInterval = 1.0 / 120.0
@@ -86,19 +86,19 @@ func benchmarkStreams() {
     ]
 
     print("STREAM SIMULATION  (2.0 s, 60 wheel ticks/s, 120 pt per tick, 120 Hz frames)")
-    print("  preset     frames   zero-delta   emitted/input     drift%")
+    print("  preset     frames   zero-delta   emitted/input     gain%   (acceleration gain over raw input)")
     for (name, feel) in presets {
         let r = simulateStream(feel: feel, tickRate: 60, delta: 120, duration: 2.0)
-        let drift = r.input > 0 ? (r.emitted - r.input) / r.input * 100 : 0
-        print("  \(name.padding(toLength: 10, withPad: " ", startingAt: 0)) \(r.frames)       \(r.zeroDeltaFrames)           \(fmt(r.emitted, 1))/\(fmt(r.input, 1))       \(fmt(drift, 2))%")
+        let gain = r.input > 0 ? (r.emitted - r.input) / r.input * 100 : 0
+        print("  \(name.padding(toLength: 10, withPad: " ", startingAt: 0)) \(r.frames)       \(r.zeroDeltaFrames)           \(fmt(r.emitted, 1))/\(fmt(r.input, 1))       \(fmt(gain, 2))%")
     }
     print("")
 
     print("HIGH-RATE INPUT  (default feel)")
     for (label, rate, delta) in [("60 Hz device", 60.0, 120.0), ("1000 Hz gaming wheel", 1000.0, 7.2)] {
         let r = simulateStream(feel: .default, tickRate: rate, delta: delta, duration: 2.0)
-        let drift = r.input > 0 ? (r.emitted - r.input) / r.input * 100 : 0
-        print("  \(label): frames \(r.frames)  emitted/input \(fmt(r.emitted, 1))/\(fmt(r.input, 1))  drift \(fmt(drift, 2))%  device fps \(fmt(r.deviceFps, 1))")
+        let gain = r.input > 0 ? (r.emitted - r.input) / r.input * 100 : 0
+        print("  \(label): frames \(r.frames)  emitted/input \(fmt(r.emitted, 1))/\(fmt(r.input, 1))  gain \(fmt(gain, 2))%  device fps \(fmt(r.deviceFps, 1))")
     }
     print("")
 }
@@ -174,14 +174,14 @@ func benchmarkSubPixel() {
             }
         }
     }
-    print("SUB-PIXEL FIDELITY  (200 gestures × 0.7 pt)")
+    print("SUB-PIXEL FIDELITY  (200 gestures Ã— 0.7 pt)")
     print("  expected: \(fmt(expected, 1))  emitted: \(fmt(emitted, 1))  delta: \(fmt(emitted - expected, 2))")
     print("")
 }
 
 // MARK: - Run
 
-print("GlideBench — GlideCore deterministic benchmarks")
+print("GlideBench â€” GlideCore deterministic benchmarks")
 print("================================================")
 benchmarkIngest()
 benchmarkStreams()
