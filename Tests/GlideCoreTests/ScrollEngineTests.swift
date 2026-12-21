@@ -61,14 +61,15 @@ final class ScrollEngineTests: XCTestCase {
     func testNoSubPixelDriftAcrossManySmallTicks() {
         let (engine, clock) = makeEngine()
         var expected = 0.0
-        for i in 0..<200 {
+        var emitted: [ScrollFrame] = []
+        for _ in 0..<200 {
             clock.advance(0.004)
             engine.ingest(ScrollSample(axis1: 0.7, timestamp: clock.now))
             expected += 0.7
-            _ = drain(engine, clock, maxFrames: 20)
+            emitted.append(contentsOf: drain(engine, clock, maxFrames: 20))
         }
-        let frames = drain(engine, clock)
-        let total = frames.reduce(Int32(0)) { $0 + $1.axis1 }
+        emitted.append(contentsOf: drain(engine, clock))
+        let total = emitted.reduce(Int32(0)) { $0 + $1.axis1 }
         XCTAssertEqual(Double(total), expected, accuracy: 4)
     }
 
