@@ -11,7 +11,7 @@ jobs:
   # Runs on every push and PR. No secrets needed: proves the package compiles,
   # the tests pass, and the app assembles into a bundle.
   test:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -41,7 +41,7 @@ jobs:
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: test
-    runs-on: macos-14
+    runs-on: macos-latest
     permissions:
       contents: write
     steps:
