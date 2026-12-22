@@ -42,6 +42,7 @@ a signed, verified app.
 | `assets/glide-teaser-poster.png` | 1920×1080 poster still from the teaser's end card |
 | `assets/make-teaser.py` | Script that rendered the teaser (Pillow + bundled ffmpeg) |
 | `launch/launch-kit.md` | Launch posts for X, LinkedIn, Reddit, HN, Product Hunt, email |
+| `launch/teaser-post.md` | Ready-to-post copy written for the 8-second teaser, plus alt text and posting notes |
 | `support/canned-replies.md` | Ready replies for Gatekeeper, Accessibility, refunds, bug reports |
 | `dist/` (gitignored) | Where the ready-to-upload zip is downloaded (`Glide-0.1.0-macOS-universal.zip`) |
 
