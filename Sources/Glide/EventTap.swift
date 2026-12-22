@@ -18,7 +18,7 @@ final class EventTap {
     private let engine: ScrollEngine
     private let fsm: TriggerFSM
     private let executor: ActionExecutor
-    private let resolver: ProfileResolver
+    private var resolver: ProfileResolver
     private let clock: Clock
 
     private var port: CFMachPort?
@@ -189,9 +189,16 @@ final class EventTap {
 
     // MARK: Profile refresh
 
-    private func refreshProfileIfNeeded() {
+    /// Applies an edited configuration while running: replaces the profile
+    /// resolver and immediately re-resolves the active app's feel + bindings.
+    func apply(_ config: Config) {
+        resolver = ProfileResolver(config: config)
+        refreshProfileIfNeeded(force: true)
+    }
+
+    private func refreshProfileIfNeeded(force: Bool = false) {
         let bundleID = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? ""
-        guard bundleID != lastBundleID else { return }
+        if !force && bundleID == lastBundleID { return }
         lastBundleID = bundleID
 
         let profile = resolver.resolve(bundleID: bundleID, device: nil)

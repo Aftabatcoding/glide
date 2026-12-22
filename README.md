@@ -4,7 +4,7 @@
 
 Glide is a macOS utility that sits between your mouse and the system and turns the steppy, line-based wheel scrolling that macOS gives third-party mice into continuous, pixel-accurate, momentum scrolling — and remaps side buttons into shortcuts, Mission Control and drag-scroll.
 
-> Early alpha (M1). Unsigned builds are produced by GitHub Actions. See [Status](#status).
+> Early alpha (M2). Unsigned builds are produced by GitHub Actions. See [Status](#status).
 
 ## The problem
 
@@ -14,7 +14,7 @@ On macOS, Apple's Magic Mouse and Trackpad get smooth scrolling, natural directi
 - side buttons do nothing;
 - there is no per-app behaviour and no way to tune how it feels.
 
-Glide fixes scrolling first, then button remapping and per-app profiles. A calibration wizard and settings UI are next.
+Glide fixes scrolling first, then button remapping and per-app profiles. An in-app settings panel (feel sliders, per-app profiles, guided calibration) is built in; real-hardware feel QA is still needed to tune the defaults.
 
 ## Testing (macOS 13+)
 
@@ -32,6 +32,15 @@ This is an unsigned alpha build. macOS will warn you the first time.
 5. Open the menu and click **Grant Accessibility Access…**, then enable Glide in
    System Settings → Privacy & Security → Accessibility. The icon turns to **●** when the tap is running.
 6. Scroll in Safari, Chrome, Figma, VS Code, Terminal, Finder.
+
+### Settings panel (M2)
+
+Open the menu-bar item **Glide ●** → **Settings…** (⌘,):
+
+- **Feel** tab: sliders for speed, acceleration, inertia and response, direction (Traditional / Natural), points per wheel line, stop-on-reverse and momentum-phase toggles. Changes apply live to the running tap and are saved immediately to `~/Library/Application Support/Glide/config.json`. Use **Apply to** to edit either `Default (all apps)` or an app profile.
+- **Profiles** tab: pick a running app, optionally name the profile, and click **Add Profile for App**. A profile overrides feel and bindings only while that app is frontmost. Use **Edit This Profile's Feel** to jump to the Feel tab with it selected, or **Remove Profile** to delete it.
+- **Calibration** tab: answer four quick questions (scroll distance, glide length, settle feel, fast-flick boost), review the preview, then **Apply Calibration** to nudge the current target. The scrollable **Test Pad** follows the Default feel while Glide is frontmost; scroll in an app to feel that app's profile.
+- Reopening Settings reflects the current `config.json`, and every edit is written atomically to that file.
 
 ### Trying button remapping (optional, config file)
 
@@ -76,9 +85,9 @@ Open an issue with:
 | Display-link frame clock (CVDisplayLink, parks when idle) | Done |
 | Button remapping: click, double-click, long-press, hold-and-move | Done (via `config.json`) |
 | Click-and-drag synthesis | Done (via `config.json`) |
-| Per-app profiles + per-app feel | Done (via `config.json`) |
+| Per-app profiles + per-app feel | Done (config file + Settings panel Profiles / Apply to) |
 | Keystroke / system action / open app / open URL | Done |
-| Calibration wizard, settings UI | Not yet |
+| Calibration wizard, settings UI | Done (AppKit panel: feel sliders, per-app profiles, guided calibration + test pad; saves to `config.json`) |
 | Media keys, window snapping, macros, shortcuts | Not yet |
 | Licensing / Sparkle updates | Not yet |
 | Notarized release | Pipeline ready, needs Apple Developer secrets |

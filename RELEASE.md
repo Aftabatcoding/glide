@@ -33,12 +33,16 @@ Total to first sale: ~$99 + the QA Mac.
 - Does the mouse still work immediately after revoking Accessibility?
 - Does it survive sleep/wake?
 - Real mouse models: Logitech MX Master 3S, MX Anywhere, G502, a cheap generic 2-button mouse, Magic Mouse.
+- Settings panel: do the Feel sliders, per-app profile add/remove, calibration choices and test pad look right and feel smooth on macOS 13+?
+- Settings persistence: close and relaunch Glide after editing — do feel and profiles match `~/Library/Application Support/Glide/config.json`?
 
-## Known M0 shortcuts (fix in M1)
+## Known M2 shortcuts
 
-- **Frame clock**: main-queue `DispatchSourceTimer` at 120 Hz. Should become `CVDisplayLink` / per-display `CADisplayLink` and park when idle.
+- **Frame clock**: `CVDisplayLink` with idle parking; `DispatchSourceTimer` fallback for headless CI.
 - **Threading**: tap and engine both on the main run loop — correct but not yet benchmarked under load.
-- **Tap mask**: scroll wheel + other mouse buttons only; left/right/middle buttons are not remapped yet.
-- **Drag synthesis**: `TriggerFSM` detects the drag, but no `CGEvent` mouse synthesis is wired in `Glide`.
-- **No settings UI, no calibration, no licensing, no Sparkle** — those are M2–M5.
+- **Tap mask**: scroll wheel plus left/right/other mouse buttons are in the tap mask; bound buttons are remapped, unbound ones pass through.
+- **Drag synthesis**: `TriggerFSM` detects the drag and `ActionExecutor` posts a synthetic left-mouse drag via `cghidEventTap`; pointer-polling in `frameTick` drives hold-and-move gestures (minor latency on fast drags).
+- **Settings panel**: pure AppKit panel in `Sources/Glide/SettingsView.swift` (Feel sliders, per-app Profiles, guided Calibration + test pad). Every edit saves to `config.json` and is applied live via `EventTap.apply(_:)`; the settings UI has not been visually QA'd on a Mac yet.
+- **Calibration test pad**: while Glide is frontmost the pad exercises the Default feel; an app profile has to be felt inside that app. The calibration questions apply proportional/monotonic nudges — not an auto-measured wizard.
+- **Button bindings**: still configured by editing `config.json`; there is no bindings editor in the settings panel yet.
 - **`TriggerFSM.doubleClick`** fires both click and doubleClick; delayed single-click is not implemented.

@@ -5,6 +5,7 @@ import AppKit
 final class StatusMenuController: NSObject {
 
     private let statusItem: NSStatusItem
+    private let onOpenSettings: () -> Void
     private let onOpenAccessibility: () -> Void
     private let onQuit: () -> Void
 
@@ -15,7 +16,12 @@ final class StatusMenuController: NSObject {
         keyEquivalent: ""
     )
 
-    init(onOpenAccessibility: @escaping () -> Void, onQuit: @escaping () -> Void) {
+    init(
+        onOpenSettings: @escaping () -> Void,
+        onOpenAccessibility: @escaping () -> Void,
+        onQuit: @escaping () -> Void
+    ) {
+        self.onOpenSettings = onOpenSettings
         self.onOpenAccessibility = onOpenAccessibility
         self.onQuit = onQuit
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -25,6 +31,14 @@ final class StatusMenuController: NSObject {
         statusMenuItem.isEnabled = false
         menu.addItem(statusMenuItem)
         menu.addItem(.separator())
+
+        let settingsItem = NSMenuItem(
+            title: "Settings…",
+            action: #selector(openSettings(_:)),
+            keyEquivalent: ","
+        )
+        settingsItem.target = self
+        menu.addItem(settingsItem)
 
         grantItem.target = self
         menu.addItem(grantItem)
@@ -53,6 +67,10 @@ final class StatusMenuController: NSObject {
             statusMenuItem.title = "Could not start the input tap"
             grantItem.isHidden = false
         }
+    }
+
+    @objc private func openSettings(_ sender: Any?) {
+        onOpenSettings()
     }
 
     @objc private func openAccessibility(_ sender: Any?) {

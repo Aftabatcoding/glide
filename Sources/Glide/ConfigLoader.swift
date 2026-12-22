@@ -41,4 +41,19 @@ enum ConfigLoader {
             NSLog("Glide: could not write sample config: \(error)")
         }
     }
+
+    /// Persists `config` to `config.json` atomically. Returns false and logs on
+    /// failure; callers still apply the config in memory so the UI stays live.
+    @discardableResult
+    static func save(_ config: Config) -> Bool {
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let data = try ConfigStore.encode(config)
+            try data.write(to: configURL, options: .atomic)
+            return true
+        } catch {
+            NSLog("Glide: could not save config to \(configURL.path): \(error)")
+            return false
+        }
+    }
 }
