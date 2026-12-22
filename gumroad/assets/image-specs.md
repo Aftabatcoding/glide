@@ -23,6 +23,29 @@ The artwork is original generated graphics: a dark navy gradient, the Glide word
 mouse with a blue scroll wheel and side buttons, and a glowing cyan→blue→violet wave with
 faint detent ticks. It deliberately avoids Apple logos and contains no fake UI screenshots.
 
+## Video teaser (ready to upload)
+
+| File | Specs | Use |
+|---|---|---|
+| `glide-teaser-16x9.mp4` | H.264, 1920×1080, 30 fps, 8.0 s, no audio, ~0.9 MB | X, Reddit, Product Hunt, YouTube and any MP4-friendly surface |
+| `glide-teaser-16x9.mov` | Same H.264 stream in a MOV container | Gumroad video cover (Gumroad accepts MOV for covers) |
+| `glide-teaser-poster.png` | 1920×1080 still from the end card | Video poster, or an extra cover image |
+| `make-teaser.py` | — | Re-renders all three: `python gumroad/assets/make-teaser.py` |
+
+What it shows: for the first 4.6 s, two cards receive identical wheel ticks — the left one
+scrolls in hard steps (plain macOS wheel behaviour), the right one glides with momentum.
+Caption: "same wheel. different feel." The last 3.4 s dip through the background to the
+brand cover with a slow push-in, a light sweep and the status dot pulsing, then fade out so
+the clip loops.
+
+This is an **illustration, not app footage**: the cards are abstract text bars, not a fake
+macOS window or a mockup of Glide's Settings panel. Keep it that way until a real screen
+recording exists. A 5–10 s capture of a real page scrolling (stepped vs smoothed) will
+outperform it — record one once Glide runs on a Mac.
+
+Gumroad: keep an image as the **first** cover (Gumroad recommends an image first); add the
+MOV as a later cover if you want motion on the product page. Post the MP4 on social.
+
 ## Screenshot shot list (capture on a real Mac when available)
 
 Real UI screenshots will outperform graphics on the product page once the Settings panel has
@@ -71,3 +94,5 @@ Do **not** ask for Apple logos, Magic Mouse replicas, or anyone else's app UI.
 - [ ] No Apple logo, no "Mac Mouse Fix" assets or name, no fake macOS UI, no fake ratings.
 - [ ] No personal info, email addresses or desktop clutter in screenshots.
 - [ ] Claims match the current build (cover says "Early Access" only while the listing is EA).
+- [ ] Video cover is MOV/MP4, under 50 MB, 16:9, and clearly an illustration — not passed
+      off as a screen recording of the app.

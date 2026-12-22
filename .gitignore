@@ -18,6 +18,10 @@ Package.resolved
 *.mobileprovision
 .env
 
+# Python (asset scripts)
+__pycache__/
+*.pyc
+
 # Editors
 .vscode/
 .idea/

@@ -57,6 +57,9 @@ as you go.
 - [ ] **Cover:** upload `assets/cover-2560x1440.png` first. Add real screenshots as extra
   covers once captured (see `assets/image-specs.md`).
 - [ ] **Thumbnail:** upload `assets/thumbnail-1024x1024.png`.
+- [ ] **Video cover (optional):** upload `assets/glide-teaser-16x9.mov` as a cover *after*
+  the image. It is an 8-second illustration, not app footage — keep the image first and
+  don't label the video as a screen recording.
 - [ ] **Receipt / thank-you note:** paste the receipt note from `product-fields.md` if the
   editor offers one.
 - [ ] **Refund policy:** ensure the 30-day promise appears in the listing (already in the

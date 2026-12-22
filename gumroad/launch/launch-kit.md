@@ -8,6 +8,11 @@ Best asset once you can record on a Mac: a **5–10 second screen recording** of
 scrolling a long page — stepped on the left, Glide-smoothed on the right, or simply a
 before/after in the same app. Scroll utilities sell on motion, not stills.
 
+Until then, `assets/glide-teaser-16x9.mp4` is a ready 8-second illustrated teaser (identical
+wheel ticks, stepped vs smooth scrolling, then the brand card). Post it with any of the
+drafts below — it is an illustration, not app footage, so don't caption it as a screen
+recording.
+
 ---
 
 ## X / Twitter

@@ -16,6 +16,7 @@ time to time; match by meaning.
 | Category | Software (or closest: Digital Products → Software / Mac utilities) | Same |
 | Tags | `macOS`, `Mac app`, `mouse`, `smooth scrolling`, `scroll`, `productivity`, `menu bar`, `utility`, `Logitech`, `mouse buttons`, `desktop app`, `macOS utility` | Same |
 | Cover image | `assets/cover-2560x1440.png` first (Gumroad downsizes) | Same, plus real screenshots when available |
+| Video cover (optional) | `assets/glide-teaser-16x9.mov` as a later cover — keep the image first | Same |
 | Thumbnail | `assets/thumbnail-1024x1024.png` | Same |
 | Content file | `Glide-0.1.0-macOS-universal.zip` (from the `Glide-macOS-zip` CI artifact) | Notarized `Glide.dmg` from the GitHub Release (or notarized buyer zip) |
 | License keys | **OFF** — the app does not verify keys yet | Optional; turn on only when the app verifies keys via the Gumroad license API |
@@ -33,7 +34,8 @@ time to time; match by meaning.
   gate; delete that note before pasting).
 
 Gumroad suggests a cover image first rather than a video cover because carousel controls
-hide while a video plays. Keep the first cover as an image.
+hide while a video plays. Keep the first cover as an image. The teaser is an illustration,
+not a screen recording of the app — don't describe it as one.
 
 ## Content page intro (paste above the attached file)
 
