@@ -27,11 +27,21 @@ jobs:
       - name: Build universal app bundle
         run: bash Scripts/build-app.sh
 
-      - name: Upload unsigned artifact
+      - name: Package Gumroad zip
+        run: bash Scripts/make-gumroad-zip.sh
+
+      - name: Upload bare app artifact
         uses: actions/upload-artifact@v4
         with:
           name: Glide-unsigned
           path: dist/Glide.app
+          if-no-files-found: error
+
+      - name: Upload Gumroad-ready zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: Glide-macOS-zip
+          path: dist/Glide-*-macOS-universal.zip
           if-no-files-found: error
 
   # Runs only on version tags. Needs these repository secrets:

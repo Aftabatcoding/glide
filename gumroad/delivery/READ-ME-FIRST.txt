@@ -1,0 +1,178 @@
+===============================================================================
+ GLIDE 0.1.0 - EARLY ACCESS (macOS 13+)
+===============================================================================
+
+Thank you for trying Glide. Please read this first - it takes about two minutes.
+
+WHAT YOU HAVE
+  Glide is a menu-bar app that makes third-party mice scroll smoothly on macOS.
+  This is an early-access, unsigned alpha build.
+
+  In this folder:
+    Glide.app           The app (universal: Apple silicon + Intel)
+    config.sample.json  Example button bindings + a Figma profile you can copy
+    LICENSE.txt         License terms
+    PRIVACY.txt         Privacy policy
+
+REQUIREMENTS
+  - macOS 13 (Ventura) or later
+  - A mouse with a scroll wheel; side buttons are optional
+  - Accessibility permission (see step 5). No account, no driver, no internet.
+
+IMPORTANT: THIS BUILD IS NOT NOTARIZED BY APPLE
+  Because Glide is not yet signed with an Apple Developer ID, macOS will warn
+  you when you first open it ("cannot be opened", "unidentified developer", or
+  "damaged"). That is expected for this alpha. Do NOT turn off Gatekeeper.
+
+INSTALL
+  1. Unzip the download if you have not already.
+
+  2. Drag Glide.app into your Applications folder.
+
+  3. Remove the quarantine flag. Open Terminal (Applications > Utilities >
+     Terminal), paste this line, press Return, and type your password if asked:
+
+       xattr -dr com.apple.quarantine /Applications/Glide.app
+
+     Prefer not to use Terminal? Right-click Glide.app in Applications, choose
+     Open, then click Open again in the warning dialog. You may need to repeat
+     that once.
+
+  4. Launch Glide. A small "Glide" item appears in your menu bar - there is no
+     Dock icon. At first it reads "Glide" with a hollow or filled circle:
+
+       Glide (hollow circle)  = waiting for Accessibility permission
+       Glide (filled circle)  = running and smoothing your scroll wheel
+       Glide (x)              = could not start the input tap
+
+  5. Click the menu-bar item and choose "Grant Accessibility Access...".
+     System Settings opens at Privacy & Security > Accessibility. Turn Glide
+     ON there (use the + button to add it from Applications if it isn't listed).
+     Wait a second or relaunch Glide; the menu-bar item becomes "Glide" with a
+     filled circle when it is running.
+
+SETTINGS
+  Open the menu-bar item > "Settings..." (or press Command-Comma). There are
+  three tabs:
+
+  - Feel: speed, acceleration, inertia, response, scroll direction
+    (Traditional or Natural), points per wheel line, stop-on-reverse and
+    momentum-phase. Use "Apply to" to pick "Default (all apps)" or an app
+    profile. "Reset Feel to Defaults" restores the selected scope's feel.
+
+  - Profiles: pick a running app, optionally name the profile, and click
+    "Add Profile for App". That app now has its own feel/bindings whenever it
+    is frontmost. "Edit This Profile's Feel" jumps to the Feel tab with the
+    profile selected. "Remove Profile" deletes it.
+
+  - Calibration: answer four quick questions (scroll distance, glide length,
+    settle feel, fast-flick boost). The preview shows the proposed change;
+    "Apply Calibration" applies it to the selected scope ("Default (all apps)"
+    or a profile), and "Reset Choices" clears your answers. The Test Pad is
+    scrollable: while Glide is frontmost it follows the Default feel; to feel
+    an app profile, scroll inside that app. The answers make proportional
+    tweaks - they are not an automatic measurement.
+
+  Changes are applied immediately and saved to:
+    ~/Library/Application Support/Glide/config.json
+  Reopening Settings shows the saved values.
+
+BUTTON REMAPPING (OPTIONAL - CONFIG FILE ONLY IN THIS BUILD)
+  Button bindings are edited in config.json; there is no bindings editor in
+  Settings yet. The download includes config.sample.json, which binds:
+
+    middle click              -> Mission Control
+    middle click + drag       -> click-and-drag (synthesised left drag)
+    back click                -> Cmd+[ (Back)
+    forward click             -> Cmd+] (Forward)
+    hold back + move right    -> Ctrl+Right (next Space)
+    hold back + move left     -> Ctrl+Left (previous Space)
+    in Figma                  -> slower, finer scrolling
+
+  To try it:
+    1. Quit Glide from its menu.
+    2. Back up your current config, then copy the sample over it. These lines
+       assume you unzipped into your Downloads folder:
+
+         cp "$HOME/Library/Application Support/Glide/config.json" \
+            "$HOME/Library/Application Support/Glide/config.backup.json"
+         cp "$HOME/Downloads/Glide-0.1.0/config.sample.json" \
+            "$HOME/Library/Application Support/Glide/config.json"
+
+       Adjust the second path if you unzipped somewhere else. Your choices
+       from Settings are replaced by the sample's values.
+    3. Relaunch Glide.
+
+  Mouse buttons are written by name: left, right, middle, back, forward.
+  Triggers: click, doubleClick, longPress, clickDrag, holdMoveUp,
+  holdMoveDown, holdMoveLeft, holdMoveRight.
+  Action kinds: keystroke, systemAction (missionControl, appExpose, launchpad),
+  openApp, openURL, none.
+  Keystrokes look like "cmd+shift+t", "cmd+[", "ctrl+right".
+  Unbound mouse buttons pass through unchanged.
+
+WHAT "GOOD" LOOKS LIKE
+  - Slow wheel nudges move a few pixels precisely.
+  - A quick flick glides and settles without overshooting.
+  - Reversing direction stops immediately.
+  - Trackpads and Magic Mouse are untouched.
+  - Middle/back/forward buttons behave normally until you bind them.
+
+TROUBLESHOOTING
+  "Glide is damaged and can't be opened" / "unidentified developer"
+    Run the xattr command in step 3 exactly, including the full path.
+    Then launch Glide from Applications (not from inside the zip).
+
+  Menu bar still shows the hollow circle ("Glide" without the filled circle)
+    Accessibility is not enabled yet. Open System Settings > Privacy &
+    Security > Accessibility, turn Glide on, then wait a second or relaunch.
+
+  Enabled the toggle but nothing changed
+    Turn Glide off and on in the Accessibility list, then relaunch Glide.
+    If Glide is not in the list, click + and add it from Applications.
+
+  Scrolling feels backwards
+    Settings > Feel > Direction: choose Traditional or Natural.
+
+  Scrolling in one app feels wrong
+    Settings > Profiles: add a profile for that app, then adjust its Feel.
+
+  Settings changes don't seem to save
+    Edits save immediately to config.json. If that folder is read-only or
+    managed by your Mac's security software, the app keeps running with the
+    change in memory but cannot persist it; check Console logs for "Glide:
+    could not save config".
+
+  Quit Glide
+    Click the menu-bar item and choose "Quit Glide".
+
+UNINSTALL
+  1. Quit Glide from its menu.
+  2. Drag Glide.app from Applications to the Trash.
+  3. Optional: delete your preferences:
+       rm -rf "$HOME/Library/Application Support/Glide"
+  4. Optional: open System Settings > Privacy & Security > Accessibility,
+     select Glide and click the minus (-) button.
+
+PRIVACY
+  Glide has no telemetry, no analytics, no account, and makes no network
+  connections. Its event tap observes only scroll-wheel and mouse-button
+  events - not keyboard input. See PRIVACY.txt for the full policy.
+
+EARLY ACCESS NOTES
+  - This is alpha software. Keep backups and expect rough edges.
+  - Updates are manual for now: download the latest file from the same Gumroad
+    product page. Automatic updates are planned.
+  - The Settings panel is new; some layout or behaviour details may change.
+  - Button bindings are config-file only in this build.
+  - This build is unsigned; do not redistribute it. See LICENSE.txt.
+
+SUPPORT
+  Use the Contact button on the Glide product page or reply to your Gumroad
+  receipt. Please include:
+    - macOS version and Mac model (Apple silicon / Intel)
+    - mouse make and model, and connection (USB, Bluetooth, dongle)
+    - the app you were scrolling in
+    - what you expected vs what happened
+
+Not affiliated with or endorsed by Apple Inc. macOS is a trademark of Apple Inc.

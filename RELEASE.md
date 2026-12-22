@@ -14,9 +14,20 @@ Total to first sale: ~$99 + the QA Mac.
 ## How the pipeline works
 
 1. You write code on Windows and push to GitHub.
-2. `.github/workflows/ci.yml` runs `swift test` and builds a universal `Glide.app` on a `macos-14` runner for every push.
+2. `.github/workflows/ci.yml` runs `swift test`, `GlideBench`, and builds a universal `Glide.app` on a `macos-latest` runner for every push. It also packages `Glide-<version>-macOS-universal.zip` (buyer docs, sample config, license and privacy inside) and uploads it as the `Glide-macOS-zip` artifact — that zip is what you upload to Gumroad.
 3. Push a tag `v0.1.0` → the `release` job signs with your Developer ID, notarizes with Apple, staples the ticket, builds `Glide.dmg`, and attaches it to a GitHub Release.
 4. You download the DMG on a Mac (or send it to a tester) for feel QA.
+
+## Selling on Gumroad
+
+The full launch kit — listing copy (Early Access and paid 1.0), pricing/fee math, legal
+pages, cover/thumbnail art, launch posts, support replies and a setup checklist — is in
+[`gumroad/README.md`](gumroad/README.md). Short version:
+
+- **Now (unsigned alpha):** list as Early Access, pay what you want ($0 minimum, suggested
+  $9), upload the `Glide-macOS-zip` artifact from the latest green CI run.
+- **Paid 1.0:** only after the signed/notarized release + human QA below are done; then
+  upload the notarized `Glide.dmg` at $12 fixed and use the paid-v1 description.
 
 ## One-time setup
 

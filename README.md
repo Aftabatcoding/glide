@@ -20,8 +20,8 @@ Glide fixes scrolling first, then button remapping and per-app profiles. An in-a
 
 This is an unsigned alpha build. macOS will warn you the first time.
 
-1. Open the latest green **CI** run in the **Actions** tab and download the `Glide-unsigned` artifact (a zip of `Glide.app`).
-2. Unzip it and move `Glide.app` to `/Applications`.
+1. Open the latest green **CI** run in the **Actions** tab and download the `Glide-macOS-zip` artifact (a buyer-ready zip: `Glide.app` plus `READ-ME-FIRST.txt`, sample config and legal files; `Glide-unsigned` still holds just the app). Unzip it and the `Glide-*-macOS-universal.zip` inside it.
+2. Move `Glide.app` to `/Applications`.
 3. Remove the quarantine flag:
 
    ```bash
@@ -91,6 +91,15 @@ Open an issue with:
 | Media keys, window snapping, macros, shortcuts | Not yet |
 | Licensing / Sparkle updates | Not yet |
 | Notarized release | Pipeline ready, needs Apple Developer secrets |
+| Gumroad listing package | Ready in [`gumroad/`](gumroad/README.md) — copy, legal, cover art, checklist, buyer zip artifact |
+
+## Publishing on Gumroad
+
+The complete listing kit lives in [`gumroad/`](gumroad/README.md): Early Access and paid
+listing copy, pricing/fee math, EULA/privacy/refund policies, cover and thumbnail art,
+launch posts, support replies and a field-by-field checklist. Every green CI run uploads a
+Gumroad-ready zip as the `Glide-macOS-zip` artifact (built by
+`bash Scripts/make-gumroad-zip.sh` after `Scripts/build-app.sh`).
 
 ## Building & benchmarking
 

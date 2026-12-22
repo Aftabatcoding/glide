@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glide — Early Access listing description</title>
+<style>
+  body { max-width: 760px; margin: 40px auto; padding: 0 20px; font: 16px/1.6 -apple-system, "Segoe UI", sans-serif; color: #1c2333; }
+  h1 { font-size: 30px; line-height: 1.2; }
+  h2 { font-size: 21px; margin-top: 32px; }
+  blockquote { margin: 20px 0; padding: 14px 18px; border-left: 4px solid #4a7dff; background: #f3f6ff; }
+  code { background: #eef1f6; padding: 2px 5px; border-radius: 4px; font-size: 14px; }
+  hr { border: 0; border-top: 1px solid #dde3ee; margin: 32px 0; }
+  .howto { max-width: 760px; margin: 16px auto 0; padding: 10px 16px; background: #fff8e1; border: 1px solid #f0d58a; font: 14px/1.5 -apple-system, "Segoe UI", sans-serif; }
+</style>
+</head>
+<body>
+
+<p class="howto"><strong>How to use this file:</strong> open it in a browser, press Ctrl+A (⌘A on Mac) then Ctrl+C (⌘C), and paste into Gumroad's description editor. The content below the yellow box is what gets pasted.</p>
+
+<hr>
+
+<h1>Glide — make any mouse scroll like a trackpad</h1>
+
+<p>Glide is a small menu-bar app for macOS that turns the steppy, line-by-line wheel scrolling of third-party mice into smooth, pixel-accurate, momentum scrolling — and lets you tune exactly how it feels. Your trackpad and Magic Mouse keep working exactly as before.</p>
+
+<blockquote>
+<p><strong>Early Access alpha — please read before buying.</strong> Glide is real, working software, but this build is <strong>unsigned (not notarized by Apple)</strong> and still in active development. The Settings panel has not yet been visually verified on a physical Mac, and feel tuning across different mice is ongoing. It is best for testers and tinkerers who are comfortable running one Terminal command and editing a config file. <strong>Pay what you want — $0 is fine.</strong> If you want a signed, one-click, fully polished app, wait for 0.2 / 1.0 and follow this page for updates.</p>
+</blockquote>
+
+<h2>What it does</h2>
+<ul>
+  <li><strong>Smooth scrolling for any wheel mouse.</strong> Raw wheel ticks become pixel-level scrolling with inertia, acceleration and settling — a slow nudge moves a few pixels, a quick flick glides and stops cleanly.</li>
+  <li><strong>Reversing stops on a dime.</strong> Change direction mid-scroll and the motion stops instead of fighting you.</li>
+  <li><strong>Tune the feel.</strong> A built-in Settings panel gives you sliders for speed, acceleration, inertia and response, points per scroll line, Traditional / Natural direction, stop-on-reverse and momentum-phase.</li>
+  <li><strong>Per-app profiles.</strong> Give Figma finer, slower scrolling while everything else stays fast; profiles switch automatically as you move between apps.</li>
+  <li><strong>Guided calibration + test pad.</strong> Answer four quick questions about what you feel, preview the adjustment, and apply it to Default or any profile. The scrollable Test Pad lets you feel changes right in the panel.</li>
+  <li><strong>Mouse buttons and gestures.</strong> Middle-click for Mission Control, back/forward for Back and Forward, hold-and-move to switch Spaces, middle-click drag for click-and-drag — configured in <code>config.json</code> (sample included; no in-app bindings editor yet).</li>
+  <li><strong>Plays nicely with Apple devices.</strong> Trackpads, Magic Mouse and built-in inputs pass straight through. Unbound mouse buttons pass through untouched too.</li>
+</ul>
+
+<h2>What you get</h2>
+<ul>
+  <li><code>Glide.app</code> 0.1.0 — universal build for Apple silicon and Intel</li>
+  <li><code>READ-ME-FIRST.txt</code> — step-by-step install, permission, settings, button remapping, troubleshooting and uninstall</li>
+  <li><code>config.sample.json</code> — ready-made example bindings and a per-app profile</li>
+  <li><code>LICENSE.txt</code> and <code>PRIVACY.txt</code></li>
+  <li>Free 0.1.x updates from this product page (manual download for now)</li>
+</ul>
+
+<h2>Requirements</h2>
+<ul>
+  <li>macOS 13 Ventura or later</li>
+  <li>Apple silicon or Intel Mac</li>
+  <li>Any third-party mouse with a scroll wheel; side buttons optional</li>
+  <li>Accessibility permission in System Settings (macOS requires it to read and smooth scroll events — Glide does not see your keystrokes and sends nothing anywhere)</li>
+</ul>
+
+<h2>Install (about 2 minutes)</h2>
+<ol>
+  <li>Unzip the download and move <code>Glide.app</code> to <strong>Applications</strong>.</li>
+  <li>Because this alpha is not signed by Apple yet, clear the download quarantine once in <strong>Terminal</strong>: <code>xattr -dr com.apple.quarantine /Applications/Glide.app</code><br>(Prefer not to use Terminal? Right-click <code>Glide.app</code> → <strong>Open</strong>, then confirm <strong>Open</strong> in the warning.)</li>
+  <li>Launch Glide. A <strong>Glide ○</strong> item appears in the menu bar (no Dock icon).</li>
+  <li>Open the menu → <strong>Grant Accessibility Access…</strong> → enable <strong>Glide</strong> under <strong>System Settings → Privacy &amp; Security → Accessibility</strong>. The item becomes <strong>Glide ●</strong> when active.</li>
+  <li>Open <strong>Glide ● → Settings…</strong> (⌘,) to tune the feel, add per-app profiles, or run calibration.</li>
+</ol>
+<p>Full instructions, button bindings, troubleshooting and uninstall steps are in <code>READ-ME-FIRST.txt</code> inside the download.</p>
+
+<h2>Honest status of this Early Access build</h2>
+<p><strong>Working and tested</strong></p>
+<ul>
+  <li>The scroll engine, per-app profile resolution, trigger/gesture logic, keystroke parsing, config loading/saving and the settings/calibration logic pass the automated test suite on CI, plus engine benchmarks.</li>
+  <li>The universal app bundle builds cleanly on CI.</li>
+</ul>
+<p><strong>Built, not yet verified on a physical Mac</strong></p>
+<ul>
+  <li>The Settings panel (Feel, Profiles, Calibration tabs) compiles and its logic is unit-tested, but this alpha was developed without a Mac, so the window has not yet been visually checked on real hardware.</li>
+  <li>Feel defaults are a first pass; they may need tuning for your mouse and display. Use the sliders and calibration, and tell me what feels off.</li>
+</ul>
+<p><strong>Not in this build yet</strong></p>
+<ul>
+  <li>Signed / notarized installer and automatic updates</li>
+  <li>In-app button-bindings editor (bindings are edited in <code>config.json</code>)</li>
+  <li>License-key enforcement, media keys, window snapping, macros</li>
+</ul>
+
+<h2>Price: pay what you want</h2>
+<p>The minimum is <strong>$0</strong>. The suggested amount is <strong>$9</strong> — if Glide makes your mouse feel better, paying is the best way to fund a signed, notarized 1.0 and real-mouse tuning. Paying also gets you every 0.1.x update free. Not sure yet? Download it for $0, test it, and buy it later if you keep using it.</p>
+<p>(Gumroad's minimum for a paid pay-what-you-want order is $0.99; choosing $0 is completely fine.)</p>
+
+<h2>Refunds</h2>
+<p>30-day, no-questions-asked refunds. Reply to your Gumroad receipt or use the Contact button on this page.</p>
+
+<h2>Feedback and bugs</h2>
+<p>I want to hear what feels wrong and what works. Use the product Contact button or reply to your receipt and include:</p>
+<ul>
+  <li>macOS version and Mac model (Apple silicon / Intel)</li>
+  <li>mouse make and model, and connection (USB, Bluetooth, dongle)</li>
+  <li>the app you were scrolling in</li>
+  <li>what you expected vs what actually happened</li>
+</ul>
+
+<h2>Privacy</h2>
+<ul>
+  <li><strong>Zero telemetry.</strong> No analytics, no accounts, no network calls — Glide works offline.</li>
+  <li><strong>No keylogging.</strong> Glide's event tap requests scroll-wheel and mouse-button events only; it does not observe what you type.</li>
+  <li><strong>Local config only.</strong> Settings live in <code>~/Library/Application Support/Glide/config.json</code> on your Mac.</li>
+  <li><strong>Accessibility permission</strong> is used only to read scroll and mouse-button events and post the smoothed output and actions you configure. Revoke it any time in System Settings and Glide stops immediately.</li>
+</ul>
+<p>The full privacy policy is included in the download (<code>PRIVACY.txt</code>).</p>
+
+<h2>Compatibility note</h2>
+<p>Glide is an independent app built from Apple's public APIs. It is not affiliated with or endorsed by Apple Inc. Apple, Mac, Magic Mouse and Trackpad are trademarks of Apple Inc. Requires macOS 13 or later.</p>
+
+</body>
+</html>
